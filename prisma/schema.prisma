@@ -18,17 +18,12 @@ enum Role {
   Owner
 }
 
-// users
-// CREATE TABLE users (
-//     id VARCHAR(255) PRIMARY KEY,
-//     name VARCHAR(255) NOT NULL,
-//     email VARCHAR(255) UNIQUE NOT NULL,
-//     password VARCHAR(255) NOT NULL,
-//     role VARCHAR(50) NOT NULL CHECK (role IN ('customer', 'owner')),
-//     phone VARCHAR(20),
-//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-// );
+enum BookingStatus {
+  Confirmed
+  Cancelled
+}
 
+// users
 model User {
   id         String   @id @default(uuid())
   name       String
@@ -37,4 +32,100 @@ model User {
   role       Role
   phone      String?
   created_at DateTime @default(now())
+
+  hotels Hotel[]
+  bookings Booking[]
+  reviews Review[]
+}
+
+// hotels
+model Hotel {
+  id            String   @id @default(uuid())
+  owner_id      String
+  name          String
+  description   String?
+  city          String
+  country       String
+  amenities     Json     @default("[]")
+  rating        Float    @default(0.0)
+  total_reviews Int      @default(0)
+  created_at    DateTime @default(now())
+
+  rooms Room[]
+  bookings Booking[]
+  reviews Review[]
+
+  owner User @relation(fields: [owner_id], references: [id])
+}
+
+
+// roooms
+model Room {
+  id              String   @id @default(uuid())
+  hotel_id        String
+  room_number     String
+  room_type       String
+  price_per_night Float
+  max_occupancy   Int
+  created_at      DateTime @default(now())
+
+  bookings Booking[]
+
+  hotel Hotel @relation(fields: [hotel_id], references: [id], onDelete: Cascade)
+
+  @@unique([hotel_id, room_number])
+}
+
+//  bookings
+model Booking {
+  id            String   @id @default(uuid())
+  user_id       String
+  room_id       String
+  hotel_id      String
+  check_in_date DateTime
+  check_out_date DateTime
+  guests        Int
+  total_price   Float
+  status        BookingStatus @default(Confirmed)
+  booking_date  DateTime @default(now())
+  cancelled_at   DateTime?
+
+  review Review[]
+
+  user User @relation(fields: [user_id], references: [id])
+  room Room @relation(fields: [room_id], references: [id])
+  hotel Hotel @relation(fields: [hotel_id], references: [id])
+
+  @@index([user_id])
+}
+
+
+
+// reviews
+
+// CREATE TABLE reviews (
+//     id VARCHAR(255) PRIMARY KEY,
+//     user_id VARCHAR(255) REFERENCES users(id),
+//     hotel_id VARCHAR(255) REFERENCES hotels(id),
+//     booking_id VARCHAR(255) REFERENCES bookings(id),
+//     rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+//     comment TEXT,
+//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+//     UNIQUE(user_id, booking_id)
+// );
+
+model Review {
+  id String @id @default(uuid())
+  user_id String
+  hotel_id String
+  booking_id String
+  rating Int
+  comment String?
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+  hotel Hotel @relation(fields: [hotel_id], references: [id])
+  booking Booking @relation(fields: [booking_id], references: [id])
+
+  @@unique([user_id, booking_id])
 }
