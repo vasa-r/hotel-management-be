@@ -65,7 +65,7 @@ model Room {
   hotel_id        String
   room_number     String
   room_type       String
-  price_per_night Float
+  price_per_night Decimal  @db.Decimal(10,2)
   max_occupancy   Int
   created_at      DateTime @default(now())
 
