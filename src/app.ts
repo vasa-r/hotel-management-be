@@ -3,7 +3,7 @@ import morgan from "morgan";
 import applySecurity from "./middleware/security-headers";
 import { envConfig } from "./config/config-env";
 import { stream } from "./logger/logger";
-import { statusCode } from "./types/types";
+import { statusCode } from "./schemas/types";
 import { errorRes, successRes } from "./utils/response-structure";
 import v1 from "./routes/v1-route";
 import errorHandler from "./middleware/error-handler";

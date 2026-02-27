@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "dev": "bun --watch src/server.ts",
     "format": "bunx prisma format",
     "generate": "bunx prisma generate",
     "clean": "rm -rf node_modules generated bun.lock \n bun install \n bun generate"

@@ -1,4 +1,6 @@
+import { ZodError } from "zod";
 import logger from "../logger/logger";
+import { statusCode } from "../schemas/types";
 
 export class AppError extends Error {
   public statusCode: number;
@@ -14,7 +16,7 @@ export class AppError extends Error {
   }
 }
 
-export const handleError = (err: Error | AppError) => {
+export const handleError = (err: unknown) => {
   if (err instanceof AppError && err.isOperational) {
     return {
       success: false,
@@ -23,8 +25,17 @@ export const handleError = (err: Error | AppError) => {
     };
   }
 
-  //   if not an operational error, log it and return a generic message
-  logger.error(`Unexpected error: ${err.message}`);
+  if (err instanceof ZodError) {
+    const message = err.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join(", ");
+    return {
+      success: false,
+      statusCode: statusCode.NOT_ACCEPTABLE,
+      message,
+    };
+  }
+
   return {
     success: false,
     statusCode: 500,

@@ -1,3 +1,5 @@
+import type { JwtPayload } from "jsonwebtoken";
+
 export enum statusCode {
   OK = 200,
   CREATED = 201,
@@ -15,4 +17,10 @@ export enum statusCode {
   BAD_GATEWAY = 502,
   UNAVAILABLE = 503,
   TIMEOUT = 504,
+}
+
+export interface JwtPayloadWithUser extends JwtPayload {
+  id: string;
+  email: string;
+  role: "Customer" | "Owner";
 }
