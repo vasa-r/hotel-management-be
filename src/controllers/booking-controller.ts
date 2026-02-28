@@ -24,10 +24,11 @@ export class BookingController {
       const status = req.query.status as string;
       const userId = req.user!.id;
 
-      const formatStatus =
-        status === "confirmed"
+      const formatStatus = status
+        ? status === "confirmed"
           ? BookingStatus.Confirmed
-          : BookingStatus.Cancelled;
+          : BookingStatus.Cancelled
+        : undefined;
 
       const bookings = await BookingService.getBookings(userId, formatStatus);
 
