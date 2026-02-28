@@ -102,7 +102,6 @@ export class AuthService {
       return decoded;
     } catch (error) {
       if (error instanceof JsonWebTokenError) {
-        console.log({ error });
         if (error.message.includes("jwt expired")) {
           throw new AppError(
             statusCode.UNAUTHORIZED,

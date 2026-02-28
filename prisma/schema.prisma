@@ -33,9 +33,9 @@ model User {
   phone      String?
   created_at DateTime @default(now())
 
-  hotels Hotel[]
+  hotels   Hotel[]
   bookings Booking[]
-  reviews Review[]
+  reviews  Review[]
 }
 
 // hotels
@@ -51,13 +51,12 @@ model Hotel {
   total_reviews Int      @default(0)
   created_at    DateTime @default(now())
 
-  rooms Room[]
+  rooms    Room[]
   bookings Booking[]
-  reviews Review[]
+  reviews  Review[]
 
   owner User @relation(fields: [owner_id], references: [id])
 }
-
 
 // roooms
 model Room {
@@ -65,7 +64,7 @@ model Room {
   hotel_id        String
   room_number     String
   room_type       String
-  price_per_night Decimal  @db.Decimal(10,2)
+  price_per_night Decimal  @db.Decimal(10, 2)
   max_occupancy   Int
   created_at      DateTime @default(now())
 
@@ -78,53 +77,39 @@ model Room {
 
 //  bookings
 model Booking {
-  id            String   @id @default(uuid())
-  user_id       String
-  room_id       String
-  hotel_id      String
-  check_in_date DateTime
+  id             String        @id @default(uuid())
+  user_id        String
+  room_id        String
+  hotel_id       String
+  check_in_date  DateTime
   check_out_date DateTime
-  guests        Int
-  total_price   Float
-  status        BookingStatus @default(Confirmed)
-  booking_date  DateTime @default(now())
+  guests         Int
+  total_price    Float
+  status         BookingStatus @default(Confirmed)
+  booking_date   DateTime      @default(now())
   cancelled_at   DateTime?
 
   review Review[]
 
-  user User @relation(fields: [user_id], references: [id])
-  room Room @relation(fields: [room_id], references: [id])
+  user  User  @relation(fields: [user_id], references: [id])
+  room  Room  @relation(fields: [room_id], references: [id])
   hotel Hotel @relation(fields: [hotel_id], references: [id])
 
   @@index([user_id])
 }
 
-
-
 // reviews
-
-// CREATE TABLE reviews (
-//     id VARCHAR(255) PRIMARY KEY,
-//     user_id VARCHAR(255) REFERENCES users(id),
-//     hotel_id VARCHAR(255) REFERENCES hotels(id),
-//     booking_id VARCHAR(255) REFERENCES bookings(id),
-//     rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
-//     comment TEXT,
-//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-//     UNIQUE(user_id, booking_id)
-// );
-
 model Review {
-  id String @id @default(uuid())
-  user_id String
-  hotel_id String
+  id         String   @id @default(uuid())
+  user_id    String
+  hotel_id   String
   booking_id String
-  rating Int
-  comment String?
+  rating     Int
+  comment    String?
   created_at DateTime @default(now())
 
-  user User @relation(fields: [user_id], references: [id])
-  hotel Hotel @relation(fields: [hotel_id], references: [id])
+  user    User    @relation(fields: [user_id], references: [id])
+  hotel   Hotel   @relation(fields: [hotel_id], references: [id])
   booking Booking @relation(fields: [booking_id], references: [id])
 
   @@unique([user_id, booking_id])
